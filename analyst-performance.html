@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amit's Pro Platform V7</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0e11;
+            --card-bg: #151924;
+            --text-main: #e0e3eb;
+            --text-muted: #787d8d;
+            --accent: #2962ff;
+            --border: #2a2e39;
+            
+            /* Score Colors */
+            --score-high: #00e676; /* 80-100 */
+            --score-med: #ffeb3b;  /* 60-79 */
+            --score-low: #ff1744;  /* 0-59 */
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Rubik', sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header --- */
+        .ticker-tape { position: sticky; top: 0; z-index: 1000; border-bottom: 1px solid var(--border); }
+        
+        nav {
+            background-color: var(--card-bg);
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+        }
+
+        .brand {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #2962ff, #29b6f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .nav-links { display: flex; gap: 20px; }
+        .nav-item { cursor: pointer; padding: 8px 16px; border-radius: 6px; transition: all 0.3s; font-weight: 500; color: var(--text-muted); }
+        .nav-item:hover, .nav-item.active { background-color: rgba(41, 98, 255, 0.1); color: #fff; }
+
+        /* --- Layout --- */
+        .container { max-width: 1800px; margin: 0 auto; padding: 40px 20px; min-height: 80vh; }
+
+        /* --- Dashboard Cards --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .category-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4);
+            border-color: var(--accent);
+        }
+
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: #ffffff;
+            padding: 5px;
+            margin-bottom: 15px;
+            object-fit: contain;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .card-title { font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+        .card-desc { color: var(--text-muted); font-size: 14px; }
+
+        /* --- Stock Page Layout --- */
+        .stock-header-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .analysis-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-header {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-right: 4px solid var(--accent);
+            padding-right: 15px;
+            color: #fff;
+        }
+
+        /* --- Score Component --- */
+        .score-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.03);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        /* --- Fundamentals List --- */
+        .fundamental-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .f-icon { margin-left: 15px; color: var(--accent); font-size: 18px; min-width: 25px; }
+        .f-text { font-size: 15px; color: var(--text-main); }
+        .report-date {
+            background-color: rgba(41, 98, 255, 0.1);
+            color: var(--accent);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        /* --- Chart --- */
+        .chart-container {
+            height: 900px; /* HUGE CHART */
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+        }
+
+        .back-btn {
+            background: var(--card-bg); border: 1px solid var(--border); color: var(--text-main);
+            padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500;
+            margin-bottom: 20px; display: inline-flex; align-items: center; gap: 10px;
+            transition: 0.2s;
+        }
+        .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* Animation */
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="ticker-tape">
+        <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+            {
+            "symbols": [{"proName": "FOREXCOM:SPXUSD", "title": "S&P 500"}, {"proName": "FOREXCOM:NSXUSD", "title": "Nasdaq 100"}, {"proName": "BITSTAMP:BTCUSD", "title": "Bitcoin"}],
+            "colorTheme": "dark", "isTransparent": false, "displayMode": "adaptive", "locale": "he_IL"
+            }
+            </script>
+        </div>
+    </div>
+
+    <nav>
+        <div class="brand" onclick="renderHome()">AMIT'S PRO TERMINAL</div>
+        <div class="nav-links">
+            <div class="nav-item" onclick="renderCategory('indices')">מדדים</div>
+            <div class="nav-item" onclick="renderCategory('mag7')">MAG 7</div>
+            <div class="nav-item" onclick="renderCategory('opportunities')">תיק הזדמנויות (Top 5)</div>
+        </div>
+    </nav>
+
+    <div id="app" class="container"></div>
+
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        // --- DATA ENGINE ---
+        // Domain added for Logo API
+        const stockData = {
+            indices: [
+                { symbol: "SP:SPX", name: "S&P 500", desc: "מדד השוק האמריקאי", type: "index" },
+                { symbol: "NASDAQ:QQQ", name: "Nasdaq 100", desc: "סקטור הטכנולוגיה", type: "index" },
+                { symbol: "BITSTAMP:BTCUSD", name: "Bitcoin", desc: "Digital Asset", type: "crypto" },
+                { symbol: "AMEX:IWM", name: "Russell 2000", desc: "Small Caps", type: "index" }
+            ],
+            mag7: [
+                { symbol: "NASDAQ:NVDA", name: "Nvidia", desc: "AI Hardware Leader", domain: "nvidia.com" },
+                { symbol: "NASDAQ:AAPL", name: "Apple", desc: "Consumer Tech", domain: "apple.com" },
+                { symbol: "NASDAQ:MSFT", name: "Microsoft", desc: "Cloud & Software", domain: "microsoft.com" },
+                { symbol: "NASDAQ:GOOGL", name: "Google", desc: "Search & Ads", domain: "abc.xyz" },
+                { symbol: "NASDAQ:AMZN", name: "Amazon", desc: "E-commerce & AWS", domain: "amazon.com" },
+                { symbol: "NASDAQ:META", name: "Meta", desc: "Social Media", domain: "meta.com" },
+                { symbol: "NASDAQ:TSLA", name: "Tesla", desc: "EV & Energy", domain: "tesla.com" }
+            ],
+            opportunities: [
+                { symbol: "NYSE:NEE", name: "NextEra Energy", desc: "Renewables Leader", domain: "nexteraenergy.com" },
+                { symbol: "NYSE:MRK", name: "Merck & Co", desc: "Pharma Giant", domain: "merck.com" },
+                { symbol: "NYSE:PG", name: "Procter & Gamble", desc: "Consumer Staples", domain: "pg.com" },
+                { symbol: "NYSE:GE", name: "GE Aerospace", desc: "Aviation/Defense", domain: "geaerospace.com" },
+                { symbol: "NYSE:MPC", name: "Marathon Petroleum", desc: "Energy Refining", domain: "marathonpetroleum.com" },
+                { symbol: "NYSE:OKE", name: "ONEOK", desc: "Energy Infrastructure", domain: "oneok.com" }
+            ]
+        };
+
+        // --- ANALYSIS DB ---
+        // Added: 'score' (0-100) and 'fundamentals' (Date + 5 Points)
+        const analyses = {
+            "NYSE:NEE": {
+                score: 85,
+                verdict: "לונג (LONG) - החזק מלא",
+                technicalHtml: `<p>המניה משלימה תבנית "ספל וידית" ענקית. המחיר מעל ממוצעים 50 ו-150 עם מרווח בריא. פריצה של 94$ תוביל לשיא כל הזמנים.</p>`,
+                fundamentals: {
+                    date: "24 ינואר 2026",
+                    points: [
+                        "רווח למניה (EPS) עקף את התחזיות ב-5% ברבעון האחרון.",
+                        "צבר ההזמנות בתחום האנרגיה המתחדשת הגיע לשיא של 8GW.",
+                        "הנהלה אשרה דיבידנד מוגדל לשנת 2026.",
+                        "תחזית צמיחה שנתית של 6%-8% עד 2028 נשמרת.",
+                        "ירידה בעלויות המימון עקב צפי לירידת ריבית."
+                    ]
+                }
+            },
+            "NYSE:MRK": {
+                score: 80,
+                verdict: "לונג (LONG) - מומנטום חיובי",
+                technicalHtml: `<p>תבנית Rounding Bottom. פריצה של 107$ ואישור ע"י Golden Cross. ווליום יורד בתיקון מעיד על עוצמה.</p>`,
+                fundamentals: {
+                    date: "01 פברואר 2026",
+                    points: [
+                        "מכירות Keytruda ממשיכות להוביל את השוק עם צמיחה דו-ספרתית.",
+                        "אישור FDA חדש לתרופה בתחום הקרדיולוגיה.",
+                        "הכנסות הרבעון עמדו על 14.6 מיליארד דולר (מעל הצפי).",
+                        "רכישה עצמית של מניות (Buyback) בהיקף 2 מיליארד דולר.",
+                        "צנרת התרופות (Pipeline) התרחבה עם 2 רכישות קטנות."
+                    ]
+                }
+            },
+            "NYSE:OKE": {
+                score: 92,
+                verdict: "לונג חזק - היפוך מגמה",
+                technicalHtml: `<p>הגרף היפה ביותר. שבירת קו מגמה יורד, Golden Cross ומעבר למגמת עלייה ברורה.</p>`,
+                fundamentals: {
+                    date: "15 פברואר 2026",
+                    points: [
+                        "זינוק בביקוש להובלת גז טבעי.",
+                        "השלמת מיזוג אסטרטגי שמגדיל את נפח ההולכה ב-20%.",
+                        "תזרים מזומנים חופשי (FCF) חזק המכסה את הדיבידנד.",
+                        "העלאת תחזית EBITDA לשנת 2026.",
+                        "יציבות רגולטורית בפרויקטים המרכזיים."
+                    ]
+                }
+            },
+            "NASDAQ:QQQ": {
+                score: 55,
+                verdict: "ניטרלי / זהירות",
+                technicalHtml: `<p>המדד נראה עייף סביב ההתנגדות ב-629$. נדרשת שמירה על רמת 600$ (ממוצע 50) כדי להימנע מתיקון עמוק.</p>`,
+                fundamentals: {
+                    date: "נתוני מאקרו",
+                    points: [
+                        "מדד המחירים לצרכן (CPI) הראה התמתנות קלה.",
+                        "סקטור הטכנולוגיה סובל ממימושים עקב שווי שוק גבוה.",
+                        "עונת הדוחות של ה-Mag 7 הסתיימה מעורבת.",
+                        "הפד רומז על השארת הריבית ללא שינוי ברבעון הקרוב.",
+                        "יחס Put/Call מעיד על פחד בשווקים."
+                    ]
+                }
+            }
+        };
+
+        const defaultData = {
+            score: 50,
+            verdict: "ממתין לניתוח",
+            technicalHtml: "ניתוח טכני יעודכן בקרוב.",
+            fundamentals: {
+                date: "לא זמין",
+                points: ["ממתין לדוח", "ממתין לדוח", "ממתין לדוח", "ממתין לדוח", "ממתין לדוח"]
+            }
+        };
+
+        // --- RENDER ENGINE ---
+
+        function getLogo(item) {
+            if(item.type === 'index' || item.type === 'crypto') {
+                return '<span style="font-size:40px;">📊</span>';
+            }
+            return `<img src="https://logo.clearbit.com/${item.domain}" class="company-logo" onerror="this.style.display='none'">`;
+        }
+
+        function getScoreColor(score) {
+            if(score >= 80) return 'var(--score-high)';
+            if(score >= 60) return 'var(--score-med)';
+            return 'var(--score-low)';
+        }
+
+        function renderHome() {
+            document.getElementById('app').innerHTML = `
+                <div style="text-align:center; padding: 60px 0;">
+                    <h1 style="font-size:40px; margin-bottom:10px;">ברוכים הבאים לחדר המסחר</h1>
+                    <p style="color:var(--text-muted);">מערכת תומכת החלטה לניהול פוזיציות לונג (Long Only)</p>
+                    <div class="dashboard-grid">
+                        <div class="category-card" onclick="renderCategory('indices')">
+                            <span style="font-size:40px;">📉</span>
+                            <div class="card-title">מדדים</div>
+                        </div>
+                        <div class="category-card" onclick="renderCategory('mag7')">
+                            <span style="font-size:40px;">💎</span>
+                            <div class="card-title">MAG 7</div>
+                        </div>
+                        <div class="category-card" onclick="renderCategory('opportunities')">
+                            <span style="font-size:40px;">🚀</span>
+                            <div class="card-title">הזדמנויות</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function renderCategory(cat) {
+            const items = stockData[cat];
+            let html = `<button class="back-btn" onclick="renderHome()">← חזרה</button>
+                        <h2 class="fade-in">קטגוריה: ${cat.toUpperCase()}</h2>
+                        <div class="dashboard-grid fade-in">`;
+            
+            items.forEach(item => {
+                html += `
+                <div class="category-card" onclick="renderStock('${item.symbol}', '${item.name}')">
+                    ${getLogo(item)}
+                    <div class="card-title">${item.name}</div>
+                    <div class="card-desc">${item.desc}</div>
+                </div>`;
+            });
+            html += `</div>`;
+            document.getElementById('app').innerHTML = html;
+        }
+
+        function renderStock(symbol, name) {
+            const data = analyses[symbol] || defaultData;
+            const scoreColor = getScoreColor(data.score);
+            const cleanSymbol = symbol.split(':')[1];
+
+            // Build Fundamentals List
+            const fundList = data.fundamentals.points.map(p => 
+                `<div class="fundamental-item"><span class="f-icon">✓</span><span class="f-text">${p}</span></div>`
+            ).join('');
+
+            const html = `
+                <button class="back-btn fade-in" onclick="renderHome()">← חזרה לראשי</button>
+                
+                <div class="stock-header-strip fade-in">
+                    <h1 style="margin:0;">${name} <span style="color:var(--text-muted); font-size:20px;">(${cleanSymbol})</span></h1>
+                    <div class="tradingview-widget-container" style="width: 300px; height: 40px;">
+                         <div class="tradingview-widget-container__widget"></div>
+                    </div>
+                </div>
+
+                <div class="analysis-split fade-in">
+                    <div class="panel">
+                        <div class="panel-header">ניתוח טכני (Technical)</div>
+                        
+                        <div class="score-container">
+                            <div>
+                                <div style="font-size:14px; color:var(--text-muted);">ציון אנליסט</div>
+                                <div style="font-size:18px; font-weight:bold; color:${scoreColor};">
+                                    ${data.score >= 80 ? "STRONG BUY" : (data.score >= 60 ? "BUY / HOLD" : "NEUTRAL")}
+                                </div>
+                            </div>
+                            <div class="score-circle" style="background:${scoreColor};">${data.score}</div>
+                        </div>
+
+                        <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:8px; margin-bottom:20px;">
+                            <strong>המלצה:</strong> ${data.verdict}
+                        </div>
+                        
+                        <div style="color:var(--text-muted);">
+                            ${data.technicalHtml}
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-header">ניתוח פונדמנטלי (Earnings)</div>
+                        <div>
+                            <span class="report-date">תאריך דוח אחרון: ${data.fundamentals.date}</span>
+                        </div>
+                        <div style="margin-top:20px;">
+                            ${fundList}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="fade-in">
+                    <h2 style="margin-bottom:15px;">תרשים בזמן אמת</h2>
+                    <div class="chart-container" id="main-chart"></div>
+                </div>
+            `;
+
+            document.getElementById('app').innerHTML = html;
+            window.scrollTo(0,0);
+
+            // Inject Widgets
+            injectSymbolInfo(symbol);
+            injectChart(symbol);
+        }
+
+        function injectSymbolInfo(symbol) {
+            const container = document.querySelector('.stock-header-strip .tradingview-widget-container__widget');
+            if(!container) return;
+            const script = document.createElement('script');
+            script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-single-quote.js';
+            script.async = true;
+            script.innerHTML = JSON.stringify({ "symbol": symbol, "width": "100%", "colorTheme": "dark", "isTransparent": true, "locale": "he_IL" });
+            container.appendChild(script);
+        }
+
+        function injectChart(symbol) {
+             new TradingView.widget({
+                "width": "100%", "height": "100%", "symbol": symbol, "interval": "D", "timezone": "Asia/Jerusalem", "theme": "dark", "style": "1", "locale": "he_IL", "toolbar_bg": "#f1f3f6", "enable_publishing": false, "allow_symbol_change": true, "container_id": "main-chart", "hide_side_toolbar": false
+            });
+        }
+
+        renderHome();
+    </script>
+</body>
+</html>
